@@ -1,0 +1,23 @@
+DFlash2 draft for Ternary Bonsai 2 9B on stock llama.cpp
+Copyright 2026 ARRANCORE · vmfu
+(ARRANCORE on Hugging Face, vmfu on GitHub)
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This work contains and derives from:
+
+* Ternary-Bonsai-2-9B-DFlash2 by Prism ML
+  https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf
+  Apache License 2.0. The draft body of the adapted cards is its tensors re-quantized (body Q4_K_M); token_embd.weight and output.weight were added.
+
+* Ternary-Bonsai-2-9B-gguf by Prism ML
+  https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf
+  Apache License 2.0. The added tables are transform derivatives of its token_embd.weight and output.weight. Upstream NOTICE, verbatim:
+    This software is copyright 2026-present Prism ML, Inc. It is available
+    under the Apache 2.0 license.
+    If you publicly deploy or redistribute this
+    software, we would appreciate attribution such as: "Created using Bonsai by Prism ML."
+
+* Draft vocabulary order of the reduced-vocabulary cards (the d2t tensor, 98,304 token ids) by kristobalus
+  https://huggingface.co/kristobalus/Ternary-Bonsai-2-27B-DFlash2-dv98304-GGUF
+  Apache License 2.0. The order is used as published.
+

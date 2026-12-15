@@ -1,0 +1,152 @@
+{
+ "release": {
+  "repo": "ARRANCORE/DFlash2-Ternary-Bonsai-2-9B-llama.cpp",
+  "owner": "ARRANCORE",
+  "stem": "DFlash2-Ternary-Bonsai-2-9B-llama.cpp-",
+  "stage_dir": "DFlash2-Ternary-Bonsai-2-9B-llama.cpp",
+  "base_model": "prism-ml/Ternary-Bonsai-2-9B-gguf",
+  "base_model_relation": "adapter",
+  "license": "apache-2.0",
+  "github": "https://github.com/vmfu/DFlash2-Ternary-Bonsai-2-9B-llama.cpp",
+  "cards": [
+   {
+    "file": "DFlash2-Ternary-Bonsai-2-9B-llama.cpp-Q4_K_M-TQ2_K_Q4_K-DV98304.gguf",
+    "local": "DFlash2-Ternary-Bonsai-2-9B-llama.cpp-Q4_K_M-TQ2_K_Q4_K-DV98304.gguf",
+    "sha256": "39f21437d2fc9572ce30ceb99a1194f3a2659ed4ef4da96fc2fcb57065944d7b",
+    "size": 1400072096,
+    "message": "Add draft card Q4_K_M-TQ2_K_Q4_K-DV98304 (recommended)"
+   },
+   {
+    "file": "DFlash2-Ternary-Bonsai-2-9B-llama.cpp-Q4_K_M-TQ4_K_Q4_K-DV98304.gguf",
+    "local": "DFlash2-Ternary-Bonsai-2-9B-llama.cpp-Q4_K_M-TQ4_K_Q4_K-DV98304.gguf",
+    "sha256": "67335a7bb6cb61c577806205841347a935269860111e8c91b303a4d5952c5335",
+    "size": 1638459296,
+    "message": "Add draft card Q4_K_M-TQ4_K_Q4_K-DV98304"
+   }
+  ],
+  "files": [
+   {
+    "src": "README.md",
+    "dst": "README.md",
+    "message": "Add model card"
+   },
+   {
+    "src": "NOTICE.txt",
+    "dst": "NOTICE.txt",
+    "message": "Add notice with upstream attribution"
+   },
+   {
+    "src": "LICENSE",
+    "dst": "LICENSE",
+    "message": "Add Apache-2.0 license"
+   },
+   {
+    "src": "problem.svg",
+    "dst": "diagrams/problem.svg",
+    "message": "Add diagram image: the Hub does not render Mermaid"
+   },
+   {
+    "src": "pipeline.svg",
+    "dst": "diagrams/pipeline.svg",
+    "message": "Add build pipeline image: the Hub does not render Mermaid"
+   }
+  ],
+  "needles": [
+   "Tokens per verification round",
+   "What takes memory",
+   "Which targets need this card",
+   "Tested with",
+   "on llama.cpp and its forks",
+   "39f21437d2fc9572",
+   "67335a7bb6cb61c5"
+  ]
+ },
+ "builds": [
+  {
+   "out": "DFlash2-Ternary-Bonsai-2-9B-llama.cpp-Q4_K_M-TQ2_K_Q4_K-DV98304.gguf",
+   "sha256": "39f21437d2fc9572ce30ceb99a1194f3a2659ed4ef4da96fc2fcb57065944d7b",
+   "size": 1400072096,
+   "trunk": "Ternary-Bonsai-2-9B-Q2_0.gguf",
+   "body": "Ternary-Bonsai-2-9B-DFlash2-Q8_0.gguf",
+   "body_quant": {
+    "from": "Ternary-Bonsai-2-9B-DFlash2-Q8_0.gguf",
+    "type": "Q4_K_M",
+    "to": "body_q4km_1797365468.gguf"
+   },
+   "emb_type": "Q2_K",
+   "head_type": "Q4_K",
+   "d2t": "d2t_dv98304.npy",
+   "d2t_rows": 98304,
+   "prism": {
+    "round_trip_cos_mean": 1.0000000557708193,
+    "round_trip_cos_min": 0.9999998671333179,
+    "block": 4096,
+    "version": 1,
+    "tied": false,
+    "signs_plus": 2078,
+    "signs_minus": 2018,
+    "a2b_cos_mean": 0.9999999987262681,
+    "a2b_cos_min": 0.9999999009993799
+   },
+   "a3": {
+    "token_embd.weight": {
+     "cos_mean": 0.9546543521568001,
+     "cos_min": 0.9293750081006684,
+     "type": "Q2_K",
+     "bytes_per_row": 1344
+    },
+    "output.weight": {
+     "cos_mean": 0.9974773676947124,
+     "cos_min": 0.9969770169150012,
+     "type": "Q4_K",
+     "bytes_per_row": 2304
+    }
+   },
+   "body_sha256": "95149abdd584f7a69ea5ead38790d5481454428d2c1616527ff0d45422a762b4",
+   "quantize": "llama-quantize.exe",
+   "kept_f32": "bonsai2_9b_f32.gguf",
+   "from_f32": null,
+   "trunk_sha256": null,
+   "seconds": 934.3
+  },
+  {
+   "out": "DFlash2-Ternary-Bonsai-2-9B-llama.cpp-Q4_K_M-TQ4_K_Q4_K-DV98304.gguf",
+   "sha256": "67335a7bb6cb61c577806205841347a935269860111e8c91b303a4d5952c5335",
+   "size": 1638459296,
+   "trunk": "Ternary-Bonsai-2-9B-Q2_0.gguf",
+   "body": "Ternary-Bonsai-2-9B-DFlash2-Q8_0.gguf",
+   "body_quant": {
+    "from": "Ternary-Bonsai-2-9B-DFlash2-Q8_0.gguf",
+    "type": "Q4_K_M",
+    "to": "body_q4km_1797366745.gguf"
+   },
+   "emb_type": "Q4_K",
+   "head_type": "Q4_K",
+   "d2t": "d2t_dv98304.npy",
+   "d2t_rows": 98304,
+   "prism": {
+    "skipped": "f32 fast path"
+   },
+   "a3": {
+    "token_embd.weight": {
+     "cos_mean": 0.9971303135318738,
+     "cos_min": 0.9947821029898122,
+     "type": "Q4_K",
+     "bytes_per_row": 2304
+    },
+    "output.weight": {
+     "cos_mean": 0.9974773676947124,
+     "cos_min": 0.9969770169150012,
+     "type": "Q4_K",
+     "bytes_per_row": 2304
+    }
+   },
+   "body_sha256": "95149abdd584f7a69ea5ead38790d5481454428d2c1616527ff0d45422a762b4",
+   "quantize": "llama-quantize.exe",
+   "kept_f32": null,
+   "from_f32": "bonsai2_9b_f32.gguf",
+   "trunk_sha256": null,
+   "seconds": 600.8
+  }
+ ]
+}
