@@ -27,7 +27,7 @@ tags:
 
 **A DFlash2 draft model adapted to draft for [Ternary Bonsai 2 9B](https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf), bringing speculative decoding to the ternary target on unpatched llama.cpp while preserving the target's outputs.**
 
-Because the fix lives in the card and not in the engine, nothing in it is specific to one build: the card is made for llama.cpp and for the builds derived from it, and none of them needs a patch of its own. It loads and drafts on stock llama.cpp (prod), on the mainline build main13304 and on Unsloth's build `b12966-mix-034de92` (and the `PTQ1_0` file of the target on main13304) (see [Running on other builds](#running-on-other-builds)).
+Because the fix lives in the card and not in the engine, nothing in it is specific to one build: the card is made for llama.cpp and for the builds derived from it, and none of them needs a patch of its own. It loads and drafts on stock llama.cpp (b12345), on the mainline build b13304 and on Unsloth's build `b12966-mix-034de92` (and the `PTQ1_0` file of the target on main13304) (see [Running on other builds](#running-on-other-builds)).
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](#license)
 [![llama.cpp](https://img.shields.io/badge/runtime-llama.cpp%20%2B%20forks-green)](https://github.com/ggml-org/llama.cpp)
@@ -36,7 +36,7 @@ Because the fix lives in the card and not in the engine, nothing in it is specif
 [![Code](https://img.shields.io/badge/build%20code-GitHub-black)](https://github.com/vmfu/DFlash2-Ternary-Bonsai-2-9B-llama.cpp)
 [![Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2FARRANCORE%2FDFlash2-Ternary-Bonsai-2-9B-llama.cpp&query=%24.downloads&label=downloads&color=yellow)](https://huggingface.co/ARRANCORE/DFlash2-Ternary-Bonsai-2-9B-llama.cpp?tab=downloads)
 
-Draft backbone: **Ternary-Bonsai-2-9B-DFlash2 (vendor draft, 6 layers)** by [Prism ML](https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf) (about 0.8B parameters) · Target: **Ternary Bonsai 2 9B, Q2_0** by [Prism ML](https://huggingface.co/prism-ml) · Runtime: **llama.cpp**, stock (tested on prod and main13304) and derived builds (tested on Unsloth's `b12966-mix-034de92`) · Build code and measurements: [GitHub](https://github.com/vmfu/DFlash2-Ternary-Bonsai-2-9B-llama.cpp) · [Model page](https://huggingface.co/ARRANCORE/DFlash2-Ternary-Bonsai-2-9B-llama.cpp)
+Draft backbone: **Ternary-Bonsai-2-9B-DFlash2 (vendor draft, 6 layers)** by [Prism ML](https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf) (about 0.8B parameters) · Target: **Ternary Bonsai 2 9B, Q2_0** by [Prism ML](https://huggingface.co/prism-ml) · Runtime: **llama.cpp**, stock (tested on b12345 and b13304) and derived builds (tested on Unsloth's `b12966-mix-034de92`) · Build code and measurements: [GitHub](https://github.com/vmfu/DFlash2-Ternary-Bonsai-2-9B-llama.cpp) · [Model page](https://huggingface.co/ARRANCORE/DFlash2-Ternary-Bonsai-2-9B-llama.cpp)
 
 ## The problem
 
@@ -54,8 +54,8 @@ Not every model tagged *Hadamard* needs an adapted draft. The test is in the GGU
 
 | What the header says | What a borrowing draft sees | Needs this card? |
 |---|---|---|
-| `prism.hadamard.version = 1`, `inverse_weight_names` holds `token_embd.weight`, and `output.weight` is in `weight_names` | rotated embedding rows **and** a folded head | **yes — both tables** (this is how Ternary Bonsai 2 9B stores them; block size 4096) |
-| `prism.hadamard.version = 2` with `tied_output = true` (no `output.weight` in the file) | rotated embedding rows; the head *is* the rotated table | **yes — an embedding table and a head of its own** (the card carries the unwrapped table as both) |
+| `prism.hadamard.version = 1`, `inverse_weight_names` holds `token_embd.weight`, and `output.weight` is in `weight_names` | rotated embedding rows **and** a folded head | **yes — both tables** (block size 4096) |
+| `prism.hadamard.version = 2` with `tied_output = true` (no `output.weight` in the file) | rotated embedding rows; the head *is* the rotated table | **yes — an embedding table and a head of its own**  |
 | only block weights folded (`weight_names` without the tables, no `inverse_weight_names`) | primal tables, usable as they are | no — a stock full-vocabulary draft works |
 
 Fixing only the embedding is not enough on a target of the first kind: the borrowed head stays folded and acceptance stays at zero. The fix lives in the card, never in the engine: the two tensors are optional in the DFlash architecture, so a card that carries them in the primal basis loads on stock llama.cpp and on the builds derived from it.
@@ -97,11 +97,11 @@ Per card, as reported by the server at load time:
 | Compact (Q4_K body, Q2_K embedding, Q4_K head on 98,304 tokens) — recommended | 790 MiB | 216 MiB | 318 MiB | 1006 MiB | 318 MiB |
 | Balanced (Q4_K body, Q4_K embedding, Q4_K head on 98,304 tokens) | 790 MiB | 216 MiB | 546 MiB | 1006 MiB | 546 MiB |
 
-For reference: the target alone takes 3,644 MiB of VRAM of VRAM (the `Q2_0` file; the `PTQ1_0` file of this target loaded on mainline b13304 but stayed in system memory and decoded at about 1 t/s on our machine, so we did not use it).
+For reference: the target alone takes 3,644 MiB of VRAM (the `Q2_0` file; the `PTQ1_0` file of this target loaded on mainline b13304 but stayed in system memory and decoded at about 1 t/s on our machine, so we did not use it).
 
 ## Quick start
 
-Requirements: a llama.cpp build, stock or derived, with the Hadamard activation runtime (release [b11556](https://github.com/ggml-org/llama.cpp/releases/tag/b11556) or newer, which the Q2_0 target needs anyway) and DFlash2 draft support. Tested on prod, unsloth, main13304, CUDA 13.5, RTX 4070 Ti SUPER 16 GB. The `Q2_0` file is the one that runs on stock llama.cpp (release b11556 or newer); `PTQ1_0` needs a build from 14 December 2026 or newer, `PQ2_0` only the PrismML fork.
+Requirements: a llama.cpp build, stock or derived, with the Hadamard activation runtime (release [b11556](https://github.com/ggml-org/llama.cpp/releases/tag/b11556) or newer, which the Q2_0 target needs anyway) and DFlash2 draft support. Tested on stock b12345, Unsloth's `b12966-mix-034de92`, mainline b13304, CUDA 13.5, RTX 4070 Ti SUPER 16 GB. The `Q2_0` file is the one that runs on stock llama.cpp (release b11556 or newer); `PTQ1_0` needs a build from 14 December 2026 or newer, `PQ2_0` only the PrismML fork.
 
 Use the **base** target file, `Ternary-Bonsai-2-9B-Q2_0.gguf`.
 
@@ -160,7 +160,7 @@ What this says:
 - **Smaller against larger:** the recommended card is the smallest one whose `tau` stays within 3 % of the best passing card (best 2.80, recommended 2.79); the other published variant is there for a different taste in table quantization.
 - `tau` moves a lot between sampled runs (prose with thinking on sits near 2), so single cells mean little: read the agreement between the two restarts.
 
-Decode speed follows from `tau` and from round costs that depend on the GPU and on the engine build, so it is not tabulated here; in passing, on stock b12345 a verification round of the recommended card cost about 2.4 single-token steps of this target (`tau` 2.79 bought +16 % decode), so a draft pays only when `tau` is above that mark.
+Decode speed follows from `tau` and from round costs that depend on the GPU and on the engine build, the decode tables above are one machine's numbers; in passing, on stock b12345 a verification round of the recommended card cost about 2.4 single-token steps of this target (`tau` 2.79 bought +16 % decode), so a draft pays only when `tau` is above that mark.
 
 ## Tested with
 
@@ -180,16 +180,16 @@ Nothing in the card is specific to one engine. Each build below loaded the pair 
 
 | Build | Compact | Balanced |
 |---|---|---|
-| prod | 5647 MiB | 5033 MiB |
-| unsloth | 6069 MiB | 6045 MiB |
-| main13304 | 5432 MiB | 5395 MiB |
+| stock b12345 | 5647 MiB | 5033 MiB |
+| Unsloth's `b12966-mix-034de92` | 6069 MiB | 6045 MiB |
+| mainline b13304 | 5432 MiB | 5395 MiB |
 
 One probe per material on the newer builds (temperature 1.0, 600 tokens, thinking on; a single cell, so for the order of magnitude only):
 
 | Build | Compact: code EN / prose RU | Balanced: code EN / prose RU |
 |---|---|---|
-| unsloth | 190.0/133.7 t/s (`tau` 3.54/2.47) | 164.0/126.0 t/s (`tau` 3.74/2.58) |
-| main13304 | 119.4/95.2 t/s (`tau` 3.13/2.37) | 128.7/112.4 t/s (`tau` 3.17/2.60) |
+| Unsloth's `b12966-mix-034de92` | 190.0/133.7 t/s (`tau` 3.54/2.47) | 164.0/126.0 t/s (`tau` 3.74/2.58) |
+| mainline b13304 | 119.4/95.2 t/s (`tau` 3.13/2.37) | 128.7/112.4 t/s (`tau` 3.17/2.60) |
 
 ## Lossless
 
